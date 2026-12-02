@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo rápida: dashboard Power BI con Claude Code · Datalized</title>
+<style>
+:root{--tinta:#1f2328;--suave:#57606a;--linea:#d8dee4;--fondo:#f4f6f9;--blanco:#fff;--panel:#f6f8fa;
+--navy:#15003d;--azul:#260c4c;--azul2:#e6fdf7;--acento:#00f5c7;--menta:#11c99c;--verde:#32cb9f}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--tinta);background:var(--fondo);line-height:1.6;font-size:15.5px}
+a{color:#4a2a8c}
+.barra{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;
+ background:var(--blanco);border-bottom:1px solid var(--linea);padding:10px 28px;font-size:13.5px}
+.barra .marca{font-weight:600;letter-spacing:.04em}
+.barra .marca span{color:var(--suave);font-weight:400}
+.btn{border:1px solid var(--verde);background:var(--verde);color:var(--navy);font-weight:600;border-radius:6px;padding:7px 14px;font:inherit;cursor:pointer}
+.btn.sec{background:var(--blanco);color:var(--navy);border-color:var(--navy)}
+.portada{max-width:1180px;margin:28px auto 0;padding:0 28px}
+.cover{position:relative;background:radial-gradient(ellipse at 100% 100%,rgba(0,245,199,.45) 0%,rgba(0,245,199,0) 55%),linear-gradient(135deg,#15003d 0%,#260c4c 70%,#2b1a5c 100%);color:#fff;border-radius:12px;padding:44px 48px 40px 56px;overflow:hidden}
+.cover:before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;background:var(--acento)}
+.badge{display:inline-block;background:var(--acento);color:var(--navy);font-weight:700;font-size:12.5px;letter-spacing:.08em;
+ text-transform:uppercase;padding:6px 14px;border-radius:5px}
+.cover h1{font-size:38px;line-height:1.15;margin:18px 0 12px;font-weight:700}
+.cover p{margin:0;max-width:820px;color:#d6dbe4;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-size:13px}
+.cover .meta{margin-top:22px;font-size:12px;color:#9aa4b2}
+.contenedor{display:grid;grid-template-columns:260px 1fr;gap:36px;max-width:1180px;margin:0 auto;padding:28px 28px 72px}
+nav.indice{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 84px);overflow:auto;font-size:13.5px;
+ background:var(--blanco);border:1px solid var(--linea);border-radius:10px;padding:16px 14px}
+nav.indice strong{display:block;color:var(--suave);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 10px 4px}
+nav.indice ol{list-style:none;margin:0;padding:0}
+nav.indice li{margin:0}
+nav.indice a{display:flex;gap:8px;padding:6px 8px;border-radius:6px;color:var(--tinta);text-decoration:none}
+nav.indice a .n{color:var(--azul);font-weight:600;min-width:18px}
+nav.indice a .punto{width:8px;height:8px;border-radius:2px;background:var(--sec);margin-top:7px;flex:none}
+nav.indice a:hover{background:var(--azul2)}
+nav.indice a.activo{background:var(--azul2);color:var(--azul);font-weight:600}
+nav.indice ol ol a{padding:4px 8px 4px 34px;font-size:12.8px;color:var(--suave)}
+main{min-width:0}
+section.sec{background:var(--blanco);border:1px solid var(--linea);border-radius:12px;padding:30px 36px;margin-bottom:28px;scroll-margin-top:72px}
+.sec-tit{display:flex;align-items:baseline;gap:14px;margin:0 0 18px;padding-bottom:12px;border-bottom:4px solid var(--sec,var(--acento))}
+.sec-tit .num{font-size:30px;font-weight:700;color:var(--azul)}
+.sec-tit h2{font-size:25px;margin:0;font-weight:650}
+.lamina{scroll-margin-top:72px}
+.lamina + .lamina{margin-top:8px}
+h3{font-size:18.5px;margin:26px 0 10px;scroll-margin-top:72px}
+h4{font-size:15.5px;margin:18px 0 8px}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.88em;background:var(--panel);border:1px solid var(--linea);border-radius:4px;padding:1px 5px}
+pre{background:#0d1117;color:#e6edf3;border-radius:8px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.5}
+pre code{background:none;border:0;padding:0;color:inherit}
+.tabla{overflow-x:auto;margin:12px 0 18px}
+table{border-collapse:collapse;width:100%;font-size:13.6px}
+th,td{border:1px solid var(--linea);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel);font-weight:600}
+aside.nota{background:var(--azul2);border-left:4px solid var(--menta);padding:10px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+aside.nota p{margin:4px 0}
+ul,ol{padding-left:22px}
+li{margin:3px 0}
+footer{color:var(--suave);font-size:12.5px;text-align:center;padding:8px 0 0}
+/* Modo presentacion: una lamina a la vez */
+body.presentando .barra,body.presentando nav.indice,body.presentando footer{display:none}
+body.presentando .portada{margin:0;padding:0}
+body.presentando{background:var(--navy);overflow:hidden}
+body.presentando .contenedor{display:block;max-width:none;padding:0}
+body.presentando section.sec{border:0;border-radius:0;margin:0;padding:0;background:none}
+body.presentando .lamina{display:none}
+body.presentando .lamina.visible{display:block;position:fixed;inset:24px 24px 64px;background:var(--blanco);border-radius:14px;
+ padding:34px 52px;overflow:auto;font-size:17px}
+body.presentando .sec-tit{display:none}
+body.presentando .lamina .encabezado{display:flex}
+.lamina .encabezado{display:none;align-items:baseline;gap:12px;margin:0 0 6px;color:var(--suave);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.lamina .encabezado b{color:var(--azul)}
+.lamina .encabezado:before{content:"";width:10px;height:10px;border-radius:2px;background:var(--sec,var(--acento));align-self:center}
+body.presentando .lamina h3{font-size:26px;margin-top:6px}
+body.presentando pre{font-size:15px}
+body.presentando table{font-size:15px}
+body.presentando .lamina.portada-lamina{background:var(--navy);display:none;align-items:center;justify-content:center;padding:0}
+body.presentando .lamina.portada-lamina.visible{display:flex}
+body.presentando .portada-lamina .cover{max-width:1100px;width:100%;padding:64px 72px 56px 84px}
+body.presentando .portada-lamina .cover h1{font-size:48px}
+.controles{display:none}
+body.presentando .controles{display:flex;position:fixed;left:0;right:0;bottom:14px;justify-content:center;align-items:center;gap:14px;color:#cfd6e0;font-size:13px}
+body.presentando .controles .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+@media (max-width:900px){.contenedor{grid-template-columns:1fr}nav.indice{position:static;max-height:none}}
+@media print{
+  @page{size:A4;margin:15mm 13mm}
+  body{background:#fff;font-size:10.5pt}
+  .barra,nav.indice,.controles{display:none}
+  .portada{margin:0;padding:0}
+  .contenedor{display:block;padding:0}
+  section.sec{border:0;padding:0;margin:0 0 10mm;break-before:page}
+  pre,table,aside{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  pre{white-space:pre-wrap}
+}
+
+.prompt{position:relative;margin:12px 0 16px}
+.prompt pre{background:#0d1117;border-left:5px solid var(--acento);white-space:pre-wrap;padding-right:96px}
+.prompt .copiar{position:absolute;top:10px;right:10px;background:var(--verde);color:var(--navy);border:0;border-radius:5px;padding:5px 11px;font:600 12.5px "Segoe UI",sans-serif;cursor:pointer}
+.prompt .etq{display:inline-block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin-bottom:4px}
+.diagrama{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:14px;margin:14px 0 6px;align-items:start}
+.dg-col{display:flex;flex-direction:column;gap:10px}
+.dg-fila{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.dg-t{border-radius:8px;padding:10px 12px;font-size:12.8px;line-height:1.4;border:1px solid var(--linea);background:#fff}
+.dg-t b{display:block;overflow-wrap:anywhere;font-family:Consolas,monospace;font-size:12.5px;margin-bottom:3px;color:var(--navy)}
+.dg-t span{color:var(--suave);overflow-wrap:anywhere}
+.dg-t i{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:var(--menta);margin-bottom:2px}
+.dg-t.hecho{border-left:5px solid var(--menta);background:#f1fdf9}
+.dg-t.dim{border-left:5px solid var(--azul)}
+.dg-ley{font-size:12.5px;color:var(--suave);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dg-ley .cu{width:12px;height:12px;border-radius:2px;display:inline-block;margin-left:10px}
+.dg-ley .cu.hecho{background:var(--menta)} .dg-ley .cu.dim{background:var(--azul)}
+body.presentando .prompt pre{font-size:16px}
+@media (max-width:900px){.diagrama{grid-template-columns:1fr}.dg-fila{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="barra"><div class="marca">Datalized · Demo rápida Power BI con IA <span>· Financial Sample</span></div>
+<div><button class="btn sec" onclick="window.print()">Imprimir / PDF</button> <button class="btn" id="presentar">Presentar ▶</button></div></div>
+<div class="portada"><div class="lamina portada-lamina" id="s0">
+  <div class="cover">
+    <span class="badge">Datalized · Demo rápida</span>
+    <h1>Un dashboard de Power BI en 15 minutos con Claude Code</h1>
+    <p>Del Excel al dashboard con un pedido en lenguaje natural, y luego iteraciones rápidas: Claude Code construye el modelo y la página, valida y muestra la captura.</p>
+    <div class="chips"><span class="chip">1 Excel · 700 filas</span><span class="chip">1 pedido inicial</span><span class="chip">4 iteraciones</span><span class="chip">Claude Code + skills pbi-*</span><span class="chip">Power BI Desktop · PBIP</span></div>
+    <div class="meta">Datos: Financial Sample de Microsoft (muestra para practicar con Power BI). Requisito: guía de instalación de SkillsPowerBi completada.</div>
+  </div>
+</div></div>
+<div class="contenedor">
+<nav class="indice"><strong>Contenido</strong><ol><li style="--sec:#11C99C"><a href="#s1"><span class="punto"></span><span class="n">1</span><span>La demo</span></a><ol><li><a href="#s1-0">Qué vamos a ver</a></li><li><a href="#s1-1">Requisitos</a></li></ol></li><li style="--sec:#260C4C"><a href="#s2"><span class="punto"></span><span class="n">2</span><span>El dataset</span></a><ol><li><a href="#s2-0">Financial Sample de Microsoft</a></li></ol></li><li style="--sec:#11C99C"><a href="#s3"><span class="punto"></span><span class="n">3</span><span>Preparar</span></a><ol><li><a href="#s3-0">Power BI Desktop y Claude Code</a></li></ol></li><li style="--sec:#260C4C"><a href="#s4"><span class="punto"></span><span class="n">4</span><span>Pedido inicial</span></a><ol><li><a href="#s4-0">Crear el dashboard</a></li><li><a href="#s4-1">Qué hace Claude Code</a></li></ol></li><li style="--sec:#11C99C"><a href="#s5"><span class="punto"></span><span class="n">5</span><span>Iterar</span></a><ol><li><a href="#s5-0">Pedidos cortos</a></li><li><a href="#s5-1">Ideas para improvisar</a></li></ol></li><li style="--sec:#260C4C"><a href="#s6"><span class="punto"></span><span class="n">6</span><span>Cierre</span></a><ol><li><a href="#s6-0">Qué nos llevamos</a></li></ol></li></ol></nav>
+<main>
+<section class="sec" id="s1" style="--sec:#11C99C"><div class="sec-tit"><span class="num">1</span><h2>La demo</h2></div>
+<div class="lamina" id="s1-0"><div class="encabezado"><b>1</b>La demo</div><h3>Qué vamos a ver</h3><p>En 15–20 minutos le pedimos a <strong>Claude Code</strong>, en lenguaje natural, un dashboard de Power BI a partir de un Excel, y luego lo <strong>iteramos</strong> con pedidos cortos.</p>
+<ul><li><strong>Pedido inicial:</strong> «crea un dashboard de ventas y rentabilidad con este Excel».</li><li><strong>Claude Code:</strong> crea el modelo con el MCP, escribe la página, la valida, recarga Power BI Desktop y muestra la captura.</li><li><strong>Iteraciones:</strong> «cambia este gráfico», «agrega un segmentador», «usa nuestros colores»… y cada cambio se ve en segundos.</li></ul>
+<aside class="nota"><p>Es la <strong>ruta rápida</strong>: se saltan los requerimientos, la exploración y el prototipo para mostrar la velocidad. El método completo (con aprobaciones en cada fase) se ve en el taller con el dataset de Olist.</p></aside></div>
+<div class="lamina" id="s1-1"><div class="encabezado"><b>1</b>La demo</div><h3>Requisitos</h3><ol><li value="1">Haber terminado <code>guia-instalacion.html</code> del repo <strong>SkillsPowerBi</strong>: en Claude Code, «verifica el entorno» debe terminar con <strong>código 0</strong>.</li><li value="2">Clonar este repo en cualquier carpeta: <code>git clone https://github.com/rubendatalized/demo-powerbi.git</code>.</li><li value="3">Power BI Desktop con <strong>PBIP y PBIR</strong> activados (Opciones &gt; Características de vista previa) y el <strong>Desktop Bridge</strong> habilitado (Opciones &gt; Seguridad).</li></ol></div>
+</section>
+<section class="sec" id="s2" style="--sec:#260C4C"><div class="sec-tit"><span class="num">2</span><h2>El dataset</h2></div>
+<div class="lamina" id="s2-0"><div class="encabezado"><b>2</b>El dataset</div><h3>Financial Sample de Microsoft</h3><p>Un solo Excel con <strong>una tabla</strong> (<code>financials</code>), pensado por Microsoft para practicar con Power BI: <strong>700 filas, 16 columnas, años 2013 y 2014</strong>, con productos ficticios.</p>
+<div class="tabla"><table><thead><tr><th>Grupo</th><th>Columnas</th></tr></thead><tbody><tr><td>Dimensiones</td><td>Segment, Country, Product, Discount Band</td></tr><tr><td>Fecha</td><td>Date, Month Number, Month Name, Year</td></tr><tr><td>Valores</td><td>Units Sold, Manufacturing Price, Sale Price, Gross Sales, Discounts, Sales, COGS, Profit</td></tr></tbody></table></div>
+<ul><li>Archivo: <code>datos/Financial Sample.xlsx</code> (incluido en el repo para facilitar la demo; pertenece a Microsoft).</li><li><strong>Fuente oficial:</strong> <a href="https://learn.microsoft.com/power-bi/create-reports/sample-financial-download">Financial Sample para Power BI, Microsoft Learn</a> · <a href="https://go.microsoft.com/fwlink/?LinkID=521962">descarga directa</a>.</li><li><strong>Detalle real:</strong> la columna de ventas se llama <code>&quot; Sales&quot;</code>, con un espacio al inicio. En el modelo pasa a ser <code>Ventas</code>: por eso el modelo usa nombres de negocio.</li></ul></div>
+</section>
+<section class="sec" id="s3" style="--sec:#11C99C"><div class="sec-tit"><span class="num">3</span><h2>Preparar</h2></div>
+<div class="lamina" id="s3-0"><div class="encabezado"><b>3</b>Preparar</div><h3>Power BI Desktop y Claude Code</h3><ol><li value="1">Abrir <strong>Power BI Desktop</strong> con un informe en blanco.</li><li value="2"><strong>Archivo &gt; Guardar como &gt; Proyecto de Power BI (.pbip)</strong> → guardar como <code>dashboard/Ventas.pbip</code> dentro del repo. Dejar Desktop <strong>abierto</strong>.</li><li value="3">Abrir <strong>Claude Code</strong> en la carpeta del repo:</li></ol>
+<pre data-lang="powershell"><code>cd &quot;&lt;carpeta donde clonaste el repo&gt;&quot;
+claude</code></pre>
+<aside class="nota"><p>La primera vez que Claude use el MCP de Power BI pedirá aceptar su <strong>EULA</strong>: la lee y la acepta quien hace la demo. El MCP también pide confirmar antes de su primera edición del modelo.</p></aside></div>
+</section>
+<section class="sec" id="s4" style="--sec:#260C4C"><div class="sec-tit"><span class="num">4</span><h2>Pedido inicial</h2></div>
+<div class="lamina" id="s4-0"><div class="encabezado"><b>4</b>Pedido inicial</div><h3>Crear el dashboard</h3><p>Copiar y pegar en Claude Code:</p>
+<div class="prompt"><span class="etq">Pedido para Claude Code</span><button class="copiar">Copiar</button><pre><code>Modo demo rápida: salta requerimientos, exploración y prototipo (lo autorizo). Power BI Desktop tiene abierto dashboard/Ventas.pbip.
+1. Modelo (skill pbi-modelo-semantico, con el Power BI Authoring MCP Server): crea un parámetro de Power Query «Carpeta del repo» con la ruta de esta carpeta, y una tabla Ventas que importe la tabla financials de datos/Financial Sample.xlsx usando ese parámetro. Columnas con nombres en español (ojo: la columna &quot; Sales&quot; trae un espacio al inicio). Agrega una tabla Fecha y las medidas Ventas, Utilidad, Margen %, Unidades y Descuentos, con formato y descripción. Valida con DAX agregado.
+2. Reporte (skill pbi-reporte-pbir, modo 2): una página «Resumen» de 1280×720 con tarjetas de Ventas, Utilidad y Margen %, tendencia mensual de ventas, ventas por país y ventas por segmento. Usa un generador Python, valida, recarga Desktop y muéstrame la captura.
+3. Anota en docs/proyecto.md lo que construiste (modelo y visuales).</code></pre></div>
+<p><strong>Por qué el parámetro de ruta:</strong> cada persona clona el repo en otra carpeta; con el parámetro, el modelo carga en cualquier PC cambiando un solo valor.</p></div>
+<div class="lamina" id="s4-1"><div class="encabezado"><b>4</b>Pedido inicial</div><h3>Qué hace Claude Code</h3><pre data-lang=""><code>1. MCP: crea el parámetro, la tabla Ventas (Import desde el Excel) y la tabla Fecha
+2. MCP: crea las medidas y las valida con consultas DAX agregadas
+3. Generador Python: escribe la página (page.json + visual.json)
+4. powerbi-report-author validate        → 0 errores
+5. preview --reload                      → Desktop recarga el proyecto
+6. preview --screenshot                  → captura, y la compara con lo pedido</code></pre>
+<p><strong>En qué fijarse:</strong></p>
+<ul><li>El modelo se edita <strong>en vivo</strong> en Desktop; el reporte se escribe como <strong>archivos</strong>.</li><li>Si Desktop tiene <strong>cambios sin guardar</strong>, Claude se detiene y pide guardar (Ctrl+S): es la regla de un solo escritor.</li><li>Claude <strong>revisa su propia captura</strong> antes de decir «listo».</li></ul></div>
+</section>
+<section class="sec" id="s5" style="--sec:#11C99C"><div class="sec-tit"><span class="num">5</span><h2>Iterar</h2></div>
+<div class="lamina" id="s5-0"><div class="encabezado"><b>5</b>Iterar</div><h3>Pedidos cortos</h3><p>Uno a la vez; después de cada uno, Claude valida, recarga y muestra la captura.</p>
+<div class="prompt"><span class="etq">Pedido para Claude Code</span><button class="copiar">Copiar</button><pre><code>Cambia el gráfico de ventas por país a barras horizontales ordenadas de mayor a menor.</code></pre></div>
+<div class="prompt"><span class="etq">Pedido para Claude Code</span><button class="copiar">Copiar</button><pre><code>Agrega un segmentador de Año arriba a la derecha que filtre toda la página.</code></pre></div>
+<div class="prompt"><span class="etq">Pedido para Claude Code</span><button class="copiar">Copiar</button><pre><code>Aplica un tema con los colores de Datalized: morado #260C4C, menta #11C99C y verde #32CB9F.</code></pre></div>
+<div class="prompt"><span class="etq">Pedido para Claude Code</span><button class="copiar">Copiar</button><pre><code>Agrega una tarjeta de Descuentos y un gráfico de utilidad por producto; reacomoda la página para que todo quepa sin solaparse.</code></pre></div></div>
+<div class="lamina" id="s5-1"><div class="encabezado"><b>5</b>Iterar</div><h3>Ideas para improvisar</h3><ul><li>«Muestra el margen % en la tendencia mensual como una segunda línea».</li><li>«Crea una segunda página «Detalle» con una matriz de país × producto».</li><li>«Agrega una medida de Ventas del año anterior y la variación %».</li><li>«Pon un título a la página con el nombre del dashboard y la fecha de corte».</li></ul>
+<aside class="nota"><p>Si un pedido cambia el <strong>modelo</strong> (una medida nueva), Claude usa el MCP; si cambia el <strong>reporte</strong>, ajusta el generador. Pídanle que explique qué tocó en cada caso.</p></aside></div>
+</section>
+<section class="sec" id="s6" style="--sec:#260C4C"><div class="sec-tit"><span class="num">6</span><h2>Cierre</h2></div>
+<div class="lamina" id="s6-0"><div class="encabezado"><b>6</b>Cierre</div><h3>Qué nos llevamos</h3><div class="tabla"><table><thead><tr><th>Ruta rápida (esta demo)</th><th>Flujo completo (taller Olist)</th></tr></thead><tbody><tr><td>Un pedido y a construir</td><td>Requerimientos, exploración y prototipo aprobados antes de construir</td></tr><tr><td>Ideal para mostrar velocidad o un prototipo interno</td><td>Lo que usamos con clientes</td></tr><tr><td>El diseño se ajusta iterando en Power BI</td><td>El diseño se itera en HTML, donde cambiar cuesta minutos</td></tr></tbody></table></div>
+<p><strong>Para repetir la demo desde cero:</strong> cerrar Desktop, borrar el contenido de <code>dashboard/</code>, dejar <code>docs/proyecto.md</code> como estaba (<code>git checkout docs/proyecto.md</code>) y volver a «Preparar».</p></div>
+</section>
+<footer>Presentar: botón «Presentar», flechas ← → para avanzar, Esc para salir · Copiar: botón en cada pedido para Claude Code.</footer>
+</main>
+</div>
+<div class="controles"><button class="btn" id="ant">←</button><span id="progreso"></span><button class="btn" id="sig">→</button><button class="btn" id="cerrar">Salir (Esc)</button></div>
+<script>
+(function(){
+  var laminas = Array.prototype.slice.call(document.querySelectorAll('.lamina'));
+  var actual = 0;
+  function mostrar(i){
+    actual = Math.max(0, Math.min(laminas.length - 1, i));
+    laminas.forEach(function(l, k){ l.classList.toggle('visible', k === actual); });
+    laminas[actual].scrollTop = 0;
+    document.getElementById('progreso').textContent = (actual + 1) + ' / ' + laminas.length;
+  }
+  function entrar(){ document.body.classList.add('presentando'); mostrar(actual); }
+  function salir(){ document.body.classList.remove('presentando');
+    laminas.forEach(function(l){ l.classList.remove('visible'); });
+    laminas[actual].scrollIntoView(); }
+  document.getElementById('presentar').onclick = function(){ actual = 0; entrar(); };
+  document.getElementById('ant').onclick = function(){ mostrar(actual - 1); };
+  document.getElementById('sig').onclick = function(){ mostrar(actual + 1); };
+  document.getElementById('cerrar').onclick = salir;
+  document.addEventListener('keydown', function(e){
+    if (!document.body.classList.contains('presentando')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); mostrar(actual + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); mostrar(actual - 1); }
+    else if (e.key === 'Escape') { salir(); }
+  });
+  // Indice: resaltar la seccion visible
+  var enlaces = {};
+  document.querySelectorAll('nav.indice > ol > li > a').forEach(function(a){ enlaces[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function(entradas){
+      entradas.forEach(function(en){
+        if (en.isIntersecting) {
+          Object.keys(enlaces).forEach(function(k){ enlaces[k].classList.remove('activo'); });
+          var a = enlaces[en.target.id]; if (a) a.classList.add('activo');
+        }
+      });
+    }, {rootMargin: '-80px 0px -70% 0px'});
+    document.querySelectorAll('section.sec').forEach(function(s){ obs.observe(s); });
+  }
+})();
+
+document.querySelectorAll('.prompt .copiar').forEach(function(b){
+  b.addEventListener('click', function(){
+    var t = b.parentNode.querySelector('code').innerText;
+    var ok = function(){ b.textContent = 'Copiado ✓'; setTimeout(function(){ b.textContent = 'Copiar'; }, 1500); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(t).then(ok, function(){ fallback(t); ok(); }); } else { fallback(t); ok(); }
+  });
+});
+function fallback(t){ var a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(a); }
+</script>
+</body>
+</html>
