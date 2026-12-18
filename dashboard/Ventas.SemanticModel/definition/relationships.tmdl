@@ -1,0 +1,4 @@
+relationship Ventas_Fecha_Fecha_Fecha
+	fromColumn: Ventas.Fecha
+	toColumn: Fecha.Fecha
+

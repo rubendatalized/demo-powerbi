@@ -1,0 +1,92 @@
+/// Calendario diario de años completos que cubre las fechas de Ventas. Usar para filtrar y agrupar por año, trimestre y mes.
+table Fecha
+	lineageTag: 039f6ff0-b376-4b19-b47a-fcb22bd73c71
+	dataCategory: Time
+
+	/// Día calendario. Clave de la relación con Ventas.
+	column Fecha
+		dataType: dateTime
+		isUnique
+		isKey
+		formatString: dd-mm-yyyy
+		lineageTag: 5c45dac9-d56f-4e1d-87c7-07163cd034fc
+		summarizeBy: none
+		sourceColumn: Fecha
+
+	/// Año calendario (2013 o 2014).
+	column Año
+		dataType: int64
+		formatString: 0
+		lineageTag: 8295b5a2-2632-4f44-9744-0868f6790503
+		summarizeBy: none
+		sourceColumn: Año
+
+	/// Trimestre del año: T1 a T4.
+	column Trimestre
+		dataType: string
+		lineageTag: a8c2f683-58e9-4666-b6c1-7ded00fdc47d
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+	/// Mes del año, 1 a 12. Ordena la columna Mes.
+	column 'Número de mes'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 34d7361d-6822-4994-94f5-a87e9eb2316b
+		summarizeBy: none
+		sourceColumn: Número de mes
+
+	/// Nombre corto del mes en español (Ene a Dic), ordenado cronológicamente.
+	column Mes
+		dataType: string
+		lineageTag: d6ce58df-24bb-438b-a964-43735761bedd
+		summarizeBy: none
+		sourceColumn: Mes
+		sortByColumn: 'Número de mes'
+
+	/// Año y mes como número AAAAMM. Ordena la columna Mes año.
+	column 'Año mes número'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4f5f17c2-d798-4487-8803-1550d7bdd288
+		summarizeBy: none
+		sourceColumn: Año mes número
+
+	/// Mes y año (ej. Ene 2014), ordenado cronológicamente. Eje recomendado para tendencias mensuales.
+	column 'Mes año'
+		dataType: string
+		lineageTag: 6532e2f9-32be-4bf9-954c-f939ac2807fc
+		summarizeBy: none
+		sourceColumn: Mes año
+		sortByColumn: 'Año mes número'
+
+	/// Primer día del mes. Eje continuo para tendencias mensuales.
+	column 'Inicio de mes'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: c4b82b4d-738b-43a1-9bf0-f78e7c75c32d
+		summarizeBy: none
+		sourceColumn: Inicio de mes
+
+	partition Fecha = m
+		mode: import
+		source =
+				let
+				    FechasVentas = Ventas[Fecha],
+				    Inicio = Date.StartOfYear(List.Min(FechasVentas)),
+				    Fin = Date.EndOfYear(List.Max(FechasVentas)),
+				    Lista = List.Dates(Inicio, Duration.Days(Fin - Inicio) + 1, #duration(1, 0, 0, 0)),
+				    Tabla = Table.FromList(Lista, Splitter.SplitByNothing(), type table [Fecha = date]),
+				    NombresMes = {"Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"},
+				    Anio = Table.AddColumn(Tabla, "Año", each Date.Year([Fecha]), Int64.Type),
+				    Trimestre = Table.AddColumn(Anio, "Trimestre", each "T" & Text.From(Date.QuarterOfYear([Fecha])), type text),
+				    NumeroMes = Table.AddColumn(Trimestre, "Número de mes", each Date.Month([Fecha]), Int64.Type),
+				    Mes = Table.AddColumn(NumeroMes, "Mes", each NombresMes{[Número de mes] - 1}, type text),
+				    AnioMesNumero = Table.AddColumn(Mes, "Año mes número", each [Año] * 100 + [Número de mes], Int64.Type),
+				    MesAnio = Table.AddColumn(AnioMesNumero, "Mes año", each [Mes] & " " & Text.From([Año]), type text),
+				    InicioMes = Table.AddColumn(MesAnio, "Inicio de mes", each Date.StartOfMonth([Fecha]), type date)
+				in
+				    InicioMes
+

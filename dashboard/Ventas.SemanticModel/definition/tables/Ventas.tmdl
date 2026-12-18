@@ -1,0 +1,137 @@
+/// Ventas de Financial Sample (Microsoft), una fila por segmento, país, producto y mes, 2013-2014. Importes en dólares. Usar las medidas, no las columnas de importe.
+table Ventas
+	lineageTag: 97c1c23e-26db-4c09-bec9-6cebb3bd83d3
+
+	/// Ventas netas en dólares (después de descuentos). Medida base para KPI de ventas y denominador de Margen %.
+	measure Ventas = SUM ( Ventas[Importe ventas] )
+		formatString: $#,##0
+		displayFolder: 01 Ventas
+		lineageTag: 566e9bf7-582e-4d1c-bac0-6ae050cd5332
+
+	/// Utilidad en dólares: ventas netas menos costo de ventas (COGS). Puede ser negativa en filas con descuento alto.
+	measure Utilidad = SUM ( Ventas[Importe utilidad] )
+		formatString: $#,##0
+		displayFolder: 01 Ventas
+		lineageTag: 8814353e-06e5-4d2b-88bb-a8dc61da8f73
+
+	/// Rentabilidad: Utilidad dividida por Ventas netas. Vacío si no hay ventas.
+	measure 'Margen %' = DIVIDE ( [Utilidad], [Ventas] )
+		formatString: 0.0%
+		displayFolder: 01 Ventas
+		lineageTag: 6c173028-fa7f-4eb0-9cf8-576870ac9cb8
+
+	/// Unidades vendidas. La fuente trae medias unidades en algunas filas.
+	measure Unidades = SUM ( Ventas[Unidades vendidas] )
+		formatString: #,##0
+		displayFolder: 01 Ventas
+		lineageTag: d52e1835-3550-4830-9fa8-910fbe8d5903
+
+	/// Descuentos otorgados en dólares (diferencia entre ventas brutas y netas).
+	measure Descuentos = SUM ( Ventas[Importe descuentos] )
+		formatString: $#,##0
+		displayFolder: 01 Ventas
+		lineageTag: 5a59211f-d885-414c-a470-b4efa1fb0c57
+
+	/// Descuentos como porcentaje de las ventas brutas (ventas netas más descuentos). Vacío si no hay ventas. Para el margen usar Margen %.
+	measure 'Descuento %' =
+			DIVIDE (
+			    [Descuentos],
+			    [Ventas] + [Descuentos]
+			)
+		formatString: 0.0%
+		displayFolder: 01 Ventas
+		lineageTag: b8143a0c-c894-4c91-9731-ce14a6fdf1b4
+
+	/// Segmento de cliente: Government, Small Business, Enterprise, Midmarket o Channel Partners.
+	column Segmento
+		dataType: string
+		lineageTag: 963f99ac-cca8-4dc7-98e0-2551120f1d7d
+		summarizeBy: none
+		sourceColumn: Segmento
+
+	/// País de la venta (5 países, nombres en inglés como vienen en la fuente).
+	column País
+		dataType: string
+		lineageTag: 7817cdbb-7214-4553-a0c9-464a2cc1c59c
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: País
+
+	/// Producto vendido (6 productos ficticios).
+	column Producto
+		dataType: string
+		lineageTag: b13c5fdd-1b17-4152-b482-1762139e6b74
+		summarizeBy: none
+		sourceColumn: Producto
+
+	/// Nivel de descuento aplicado: None, Low, Medium o High.
+	column 'Banda de descuento'
+		dataType: string
+		lineageTag: cb9bbd6d-38cb-4c2e-8466-f662482d36c4
+		summarizeBy: none
+		sourceColumn: Banda de descuento
+		sortByColumn: 'Orden banda de descuento'
+
+	/// Primer día del mes de la venta. Clave hacia la tabla Fecha.
+	column Fecha
+		dataType: dateTime
+		isHidden
+		formatString: dd-mm-yyyy
+		lineageTag: aaf5631e-76a0-4e21-b558-4128ee1f5f80
+		summarizeBy: none
+		sourceColumn: Fecha
+
+	/// Unidades vendidas en la fila. Usar la medida Unidades.
+	column 'Unidades vendidas'
+		dataType: decimal
+		isHidden
+		lineageTag: 822e0138-70d3-4877-b4d5-a1b643237788
+		summarizeBy: none
+		sourceColumn: Unidades vendidas
+
+	/// Ventas netas en dólares (columna ' Sales' de la fuente). Usar la medida Ventas.
+	column 'Importe ventas'
+		dataType: decimal
+		isHidden
+		lineageTag: 08313e70-2c90-4f7a-a6ac-e9565b9a99f5
+		summarizeBy: none
+		sourceColumn: Importe ventas
+
+	/// Descuentos en dólares. Usar la medida Descuentos.
+	column 'Importe descuentos'
+		dataType: decimal
+		isHidden
+		lineageTag: 56a2ff91-71a0-48c4-b030-fa9d75be3b3a
+		summarizeBy: none
+		sourceColumn: Importe descuentos
+
+	/// Utilidad en dólares (ventas netas menos costo). Usar la medida Utilidad.
+	column 'Importe utilidad'
+		dataType: decimal
+		isHidden
+		lineageTag: 2c1a97c1-dc84-45ca-9cf8-b8eafc0ba022
+		summarizeBy: none
+		sourceColumn: Importe utilidad
+
+	/// Orden de la banda de descuento: 1 None, 2 Low, 3 Medium, 4 High. Ordena la columna Banda de descuento.
+	column 'Orden banda de descuento'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 20f40ed2-b1a6-42dc-9332-0e96c63aa4db
+		summarizeBy: none
+		sourceColumn: Orden banda de descuento
+
+	partition Ventas = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(#"Carpeta del repo" & "\datos\Financial Sample.xlsx"), null, true),
+				    financials = Origen{[Item = "financials", Kind = "Table"]}[Data],
+				    Columnas = Table.SelectColumns(financials, {"Segment", "Country", "Product", "Discount Band", "Date", "Units Sold", " Sales", "Discounts", "Profit"}),
+				    Renombradas = Table.RenameColumns(Columnas, {{"Segment", "Segmento"}, {"Country", "País"}, {"Product", "Producto"}, {"Discount Band", "Banda de descuento"}, {"Date", "Fecha"}, {"Units Sold", "Unidades vendidas"}, {" Sales", "Importe ventas"}, {"Discounts", "Importe descuentos"}, {"Profit", "Importe utilidad"}}),
+				    Tipos = Table.TransformColumnTypes(Renombradas, {{"Segmento", type text}, {"País", type text}, {"Producto", type text}, {"Banda de descuento", type text}, {"Fecha", type date}, {"Unidades vendidas", Currency.Type}, {"Importe ventas", Currency.Type}, {"Importe descuentos", Currency.Type}, {"Importe utilidad", Currency.Type}}),
+				    OrdenBanda = Table.AddColumn(Tipos, "Orden banda de descuento", each List.PositionOf({"None", "Low", "Medium", "High"}, [Banda de descuento]) + 1, Int64.Type)
+				in
+				    OrdenBanda
+

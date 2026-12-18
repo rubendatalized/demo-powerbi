@@ -1,0 +1,60 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/powerbi-desktop-samples/main/Report%20Theme%20JSON%20Schema/reportThemeSchema-2.160.json",
+  "name": "Datalized-16da738f.json",
+  "dataColors": [
+    "#5DC0A0",
+    "#0D0F3C",
+    "#2A7A64",
+    "#AEE0D0",
+    "#6E6F8A",
+    "#DFF2EC",
+    "#DBDBE2"
+  ],
+  "good": "#2A7A64",
+  "neutral": "#D9B300",
+  "bad": "#D64554",
+  "maximum": "#2A7A64",
+  "center": "#5DC0A0",
+  "minimum": "#DFF2EC",
+  "null": "#FF7F48",
+  "firstLevelElements": "#0D0F3C",
+  "secondLevelElements": "#6E6F8A",
+  "background": "#FFFFFF",
+  "tableAccent": "#5DC0A0",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "color": "#5DC0A0"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#0D0F3C"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#0D0F3C"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#0D0F3C"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#0D0F3C"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

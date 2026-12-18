@@ -1,0 +1,4 @@
+/// Ruta local de la carpeta donde se clonó el repo demo-powerbi, sin barra final. Cada persona la cambia en Transformar datos > Editar parámetros.
+expression 'Carpeta del repo' = "C:\Users\ruben_datalized\Documents\demo-powerbi" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d3f0394a-0cbd-4598-a04d-b62d8cf5e095
+
