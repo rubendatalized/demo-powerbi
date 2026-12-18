@@ -10,6 +10,15 @@ Haber terminado la guía de instalación (`guia-instalacion.html` del repo Skill
 
 Abre **`demo-rapida.html`** en el navegador y sigue las láminas (botón «Presentar»; cada pedido para Claude Code tiene un botón «Copiar»).
 
+## Ramas
+
+| Rama | Qué tiene | Para qué |
+|---|---|---|
+| `main` | Punto de partida: `dashboard/` vacío y `docs/proyecto.md` sin completar | Hacer la demo: clonar y seguir `demo-rapida.html` |
+| `resultado-2026-12-18` | Dashboard terminado: páginas «Resumen» y «Rentabilidad», generadores y las iteraciones anotadas en `docs/proyecto.md` | Ver o mostrar el resultado sin construirlo, o comparar con el tuyo |
+
+Para abrir el resultado: `git switch resultado-2026-12-18` y abrir `dashboard/Ventas.pbip` (cerrar antes Power BI Desktop si tiene la demo abierta). Para volver: `git switch main`. Al abrirlo en otro PC, actualizar el parámetro «Carpeta del repo» (Transformar datos > Editar parámetros).
+
 ## Contenido
 
 ```
