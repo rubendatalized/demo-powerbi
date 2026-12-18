@@ -1,3 +1,4 @@
 **/.pbi/cache.abf
 **/.pbi/localSettings.json
 *.pbix
+__pycache__/
